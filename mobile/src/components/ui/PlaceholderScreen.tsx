@@ -8,7 +8,6 @@ import {
     Spacing,
     FontSize,
 } from "../../constants/theme";
-import Feather from "@expo/vector-icons/build/Feather";
 
 interface PlaceholderScreenProps {
     title: string;

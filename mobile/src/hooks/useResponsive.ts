@@ -1,18 +1,14 @@
-import { useEffect, useState } from "react";
+import { useIsHydrated } from "./useIsHydrated";
 import { Platform, useWindowDimensions } from "react-native";
+
 
 const COMPACT_BREAKPOINT = 360;
 
 export function useResponsive() {
     const { width } = useWindowDimensions();
 
-    const [isMounted, setIsMounted] = useState(
-        Platform.OS !== "web"
-    );
-
-    useEffect(() => {
-        setIsMounted(true);
-    }, []);
+    const isHydrated = useIsHydrated();
+    const isMounted = Platform.OS !== "web" || isHydrated;
 
     const isCompact =
         isMounted && width < COMPACT_BREAKPOINT;

@@ -24,7 +24,7 @@ export default function HourlyForecast({
     return (
         <Card>
             <Text style={styles.title}>
-                Today's Forecast
+                Today&apos;s Forecast
             </Text>
 
             <View style={styles.forecastRow}>
