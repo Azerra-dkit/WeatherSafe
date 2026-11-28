@@ -1,24 +1,24 @@
 {
   "expo": {
     "name": "WeatherSafe",
-    "slug": "weathersafe",
+    "slug": "mobile",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "weathersafe",
+    "scheme": "mobile",
     "userInterfaceStyle": "automatic",
     "ios": {
       "bundleIdentifier": "ie.azerra.weathersafe",
       "icon": "./assets/images/icon.png"
     },
     "android": {
-      "package": "ie.azerra.weathersafe",
+      "package": "com.eyobg.mobile",
+      "googleServicesFile": "./google-services.json",
       "adaptiveIcon": {
         "backgroundColor": "#0B1027",
         "foregroundImage": "./assets/images/android-icon-foreground.png"
       },
-      "predictiveBackGestureEnabled": false,
-      "package": "com.eyobg.mobile"
+      "predictiveBackGestureEnabled": false
     },
     "web": {
       "output": "server",
