@@ -1,17 +1,82 @@
-import { Text, View, StyleSheet } from "react-native";
+import { ScrollView, View, Text, StyleSheet } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { Feather } from "@expo/vector-icons";
+
+import { Colors, Spacing } from "../constants/theme";
+import { mockWeather } from "../data/mockWeather";
+import CurrentWeather from "../components/weather/CurrentWeather";
 
 export default function Index() {
-  return (
-    <View style={styles.container}>
-      <Text>Edit src/app/index.tsx to edit this screen.</Text>
-    </View>
-  );
+    return (
+        <SafeAreaView style={styles.container}>
+            <ScrollView contentContainerStyle={styles.content}>
+
+                <View style={styles.header}>
+                    <View>
+                        <Text style={styles.title}>
+                            WeatherSafe
+                        </Text>
+
+                        <View style={styles.locationRow}>
+                            <Feather
+                                name="map-pin"
+                                size={14}
+                                color={Colors.primary}
+                            />
+
+                            <Text style={styles.location}>
+                                {mockWeather.location}
+                            </Text>
+                        </View>
+                    </View>
+                </View>
+
+                <CurrentWeather weather={mockWeather} />
+
+                <Text style={styles.disclaimer}>
+                    Sample weather data
+                </Text>
+
+            </ScrollView>
+        </SafeAreaView>
+    );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-  },
+    container: {
+        flex: 1,
+        backgroundColor: Colors.background,
+    },
+    content: {
+        padding: Spacing.md,
+        paddingBottom: Spacing.xl,
+        gap: Spacing.md,
+        width: "100%",
+        maxWidth: 600,
+        alignSelf: "center",
+    },
+    header: {
+        paddingVertical: Spacing.md,
+    },
+    title: {
+        fontSize: 26,
+        fontFamily: "serif",
+        fontWeight: "700",
+        color: Colors.text,
+    },
+    locationRow: {
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 4,
+        marginTop: 4,
+    },
+    location: {
+        fontSize: 14,
+        color: Colors.textSecondary,
+    },
+    disclaimer: {
+        fontSize: 12,
+        color: Colors.textSecondary,
+        textAlign: "center",
+    },
 });
