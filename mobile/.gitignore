@@ -9,6 +9,9 @@ dist/
 web-build/
 expo-env.d.ts
 
+spike/.env
+spike/node_modules/
+
 # Native
 .kotlin/
 *.orig.*

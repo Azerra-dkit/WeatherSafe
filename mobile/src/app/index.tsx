@@ -8,7 +8,8 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { WebBadge } from '@/components/web-badge';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
-
+import { useEffect } from 'react';
+import { registerForPushNotifications } from '../../spike/get-push-token';
 function getDevMenuHint() {
   if (Platform.OS === 'web') {
     return <ThemedText type="small">use browser devtools</ThemedText>;
@@ -29,6 +30,9 @@ function getDevMenuHint() {
 }
 
 export default function HomeScreen() {
+  useEffect(() => {
+    registerForPushNotifications();
+  }, []);
   return (
     <ThemedView style={styles.container}>
       <SafeAreaView style={styles.safeArea}>
