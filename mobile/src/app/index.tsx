@@ -6,6 +6,9 @@ import { Colors, Spacing } from "../constants/theme";
 import { mockWeather } from "../data/mockWeather";
 import CurrentWeather from "../components/weather/CurrentWeather";
 
+import HourlyForecast from "../components/weather/HourlyForecast";
+import DailyForecast from "../components/weather/DailyForecast";
+
 export default function Index() {
     return (
         <SafeAreaView style={styles.container}>
@@ -32,6 +35,13 @@ export default function Index() {
                 </View>
 
                 <CurrentWeather weather={mockWeather} />
+                <HourlyForecast
+                    forecasts={mockWeather.hourlyForecast}
+                />
+
+                <DailyForecast
+                    forecasts={mockWeather.dailyForecast}
+                />     
 
                 <Text style={styles.disclaimer}>
                     Sample weather data
