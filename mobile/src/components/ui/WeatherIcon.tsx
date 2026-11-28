@@ -1,4 +1,4 @@
-import { Feather } from "@expo/vector-icons";
+import AppIcon from "./AppIcon";
 import type { ComponentProps } from "react";
 
 import { Colors, Palette } from "../../constants/theme";
@@ -10,7 +10,7 @@ interface WeatherIconProps {
     color?: string;
 }
 
-type IconName = ComponentProps<typeof Feather>["name"];
+type IconName = ComponentProps<typeof AppIcon>["name"];
 
 const weatherIcons: Record<WeatherCondition, IconName> = {
     sunny: "sun",
@@ -34,7 +34,7 @@ export default function WeatherIcon({
     color,
 }: WeatherIconProps) {
     return (
-        <Feather
+        <AppIcon
             name={weatherIcons[condition]}
             size={size}
             color={color ?? weatherColors[condition]}

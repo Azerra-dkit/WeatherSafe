@@ -1,17 +1,18 @@
 import { ScrollView, View, Text, StyleSheet } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { Feather } from "@expo/vector-icons";
+import AppIcon from "../../components/ui/AppIcon";
 
-import { Colors, Spacing } from "../constants/theme";
-import { mockWeather } from "../data/mockWeather";
-import CurrentWeather from "../components/weather/CurrentWeather";
+import { Colors, Spacing } from "../../constants/theme";
+import { mockWeather } from "../../data/mockWeather";
 
-import HourlyForecast from "../components/weather/HourlyForecast";
-import DailyForecast from "../components/weather/DailyForecast";
+import CurrentWeather from "../../components/weather/CurrentWeather";
+import HourlyForecast from "../../components/weather/HourlyForecast";
+import DailyForecast from "../../components/weather/DailyForecast";
 
 export default function Index() {
     return (
-        <SafeAreaView style={styles.container}>
+        <SafeAreaView style={styles.container}
+            edges={["top", "left", "right"]}> 
             <ScrollView contentContainerStyle={styles.content}>
 
                 <View style={styles.header}>
@@ -21,7 +22,7 @@ export default function Index() {
                         </Text>
 
                         <View style={styles.locationRow}>
-                            <Feather
+                            <AppIcon
                                 name="map-pin"
                                 size={14}
                                 color={Colors.primary}
