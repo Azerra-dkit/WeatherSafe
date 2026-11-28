@@ -2,6 +2,7 @@ import { View, Text, StyleSheet } from "react-native";
 
 import { Colors, Spacing } from "../../constants/theme";
 import type { WeatherData } from "../../types/weather";
+import { useResponsive } from "../../hooks/useResponsive";
 import WeatherIcon from "../ui/WeatherIcon";
 
 interface CurrentWeatherProps {
@@ -14,15 +15,18 @@ export default function CurrentWeather({
     const conditionLabel = weather.condition.replace("-", " ");
     const locationName = weather.location.split(",")[0];
 
+    const { isCompact } = useResponsive();
+
     return (
-        <View style={styles.card}>
+        <View style={[styles.card, isCompact && styles.compactCard,
+        ]}>
             <View style={styles.currentWeather}>
                 <View style={styles.weatherDetails}>
                     <Text style={styles.label}>
                         CURRENT CONDITIONS
                     </Text>
 
-                    <Text style={styles.temperature}>
+                    <Text style={[styles.temperature, isCompact && styles.compactTemperature]}>
                         {weather.temperature}°
                     </Text>
 
@@ -30,12 +34,13 @@ export default function CurrentWeather({
                         {conditionLabel} • {locationName}
                     </Text>
                 </View>
-
+           <View style={[styles.iconContainer, isCompact && styles.compactIconContainer]}>
                 <WeatherIcon
                     condition={weather.condition}
-                    size={48}
+                    size={isCompact ? 36 : 48}
                     color={Colors.highlight}
                 />
+                </View>
             </View>
 
             <View style={styles.divider} />
@@ -72,6 +77,16 @@ const styles = StyleSheet.create({
         borderRadius: 28,
         padding: Spacing.lg,
     },
+    compactCard: {
+        padding: Spacing.md,
+    },
+    compactTemperature: {
+        fontSize: 48,
+    },
+    compactIconContainer: {
+        width: 48,
+        height: 48,
+    },
     currentWeather: {
         flexDirection: "row",
         justifyContent: "space-between",
@@ -79,8 +94,17 @@ const styles = StyleSheet.create({
     },
     weatherDetails: {
         flex: 1,
+        flexShrink: 1,
+        minWidth: 0,
     },
-    label: {
+    iconContainer: {
+        width: 64,
+        height: 64,
+        flexShrink: 0,
+        alignItems: "center",
+        justifyContent: "center",
+    },
+    label: {    
         fontSize: 14,
         color: Colors.mutedOnDark,
         fontWeight: "500",
