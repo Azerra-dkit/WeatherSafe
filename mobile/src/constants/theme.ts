@@ -1,65 +1,56 @@
-/**
- * Below are the colors that are used in the app. The colors are defined in the light and dark mode.
- * There are many other ways to style your app. For example, [Nativewind](https://www.nativewind.dev/), [Tamagui](https://tamagui.dev/), [unistyles](https://unistyl.es/), etc.
- */
-
-import '@/global.css';
-
-import { Platform } from 'react-native';
+export const Palette = {
+    chineseBlack: "#0A1F25",
+    lilac: "#C0A4C4",
+    americanBlue: "#3A3E6C",
+    ube: "#8387C3",
+    apricot: "#F6CBB6",
+    cinnamonSatin: "#D46A79",
+    persianPlum: "#78201B",
+};
 
 export const Colors = {
-  light: {
-    text: '#000000',
-    background: '#ffffff',
-    backgroundElement: '#F0F0F3',
-    backgroundSelected: '#E0E1E6',
-    textSecondary: '#60646C',
-  },
-  dark: {
-    text: '#ffffff',
-    background: '#000000',
-    backgroundElement: '#212225',
-    backgroundSelected: '#2E3135',
-    textSecondary: '#B0B4BA',
-  },
-} as const;
+    background: "#EEE7F2",
+    surface: "#F8F4FA",
+    white: "#FFFFFF",
 
-export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
+    text: Palette.chineseBlack,
+    textSecondary: "#626477",
 
-export const Fonts = Platform.select({
-  ios: {
-    /** iOS `UIFontDescriptorSystemDesignDefault` */
-    sans: 'system-ui',
-    /** iOS `UIFontDescriptorSystemDesignSerif` */
-    serif: 'ui-serif',
-    /** iOS `UIFontDescriptorSystemDesignRounded` */
-    rounded: 'ui-rounded',
-    /** iOS `UIFontDescriptorSystemDesignMonospaced` */
-    mono: 'ui-monospace',
-  },
-  default: {
-    sans: 'normal',
-    serif: 'serif',
-    rounded: 'normal',
-    mono: 'monospace',
-  },
-  web: {
-    sans: 'var(--font-display)',
-    serif: 'var(--font-serif)',
-    rounded: 'var(--font-rounded)',
-    mono: 'var(--font-mono)',
-  },
-});
+    primary: Palette.americanBlue,
+    accent: Palette.ube,
+    highlight: Palette.apricot,
+
+    weatherCard: Palette.americanBlue,
+    textOnDark: "#FFFFFF",
+    mutedOnDark: "#D5D5E5",
+
+    navigation: "#E9E1EF",
+    border: "#DCD3E3",
+
+    action: Palette.cinnamonSatin,
+    critical: Palette.persianPlum,
+};
 
 export const Spacing = {
-  half: 2,
-  one: 4,
-  two: 8,
-  three: 16,
-  four: 24,
-  five: 32,
-  six: 64,
-} as const;
+    xs: 4,
+    sm: 8,
+    md: 16,
+    lg: 24,
+    xl: 32,
+};
 
-export const BottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0;
-export const MaxContentWidth = 800;
+export const BorderRadius = {
+    sm: 8,
+    md: 12,
+    lg: 16,
+    xl: 24,
+};
+
+export const FontSize = {
+    caption: 12,
+    body: 14,
+    subtitle: 16,
+    heading: 20,
+    title: 26,
+    temperature: 56,
+};
