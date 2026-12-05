@@ -3,16 +3,21 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import AppIcon from "../../components/ui/AppIcon";
 
 import { Colors, Spacing } from "../../constants/theme";
-import { mockWeather } from "../../data/mockWeather";
+import { useWeather } from "../../hooks/useWeather";
+import WeatherStateView from "../../components/weather/WeatherStateView";
 
 import CurrentWeather from "../../components/weather/CurrentWeather";
 import HourlyForecast from "../../components/weather/HourlyForecast";
 import DailyForecast from "../../components/weather/DailyForecast";
 
 export default function Index() {
+    const { state, retry } = useWeather();
+
     return (
-        <SafeAreaView style={styles.container}
-            edges={["top", "left", "right"]}> 
+        <SafeAreaView
+            style={styles.container}
+            edges={["top", "left", "right"]}
+        >
             <ScrollView contentContainerStyle={styles.content}>
 
                 <View style={styles.header}>
@@ -21,32 +26,44 @@ export default function Index() {
                             WeatherSafe
                         </Text>
 
-                        <View style={styles.locationRow}>
-                            <AppIcon
-                                name="map-pin"
-                                size={14}
-                                color={Colors.primary}
-                            />
+                        {state.status === "success" && (
+                            <View style={styles.locationRow}>
+                                <AppIcon
+                                    name="map-pin"
+                                    size={14}
+                                    color={Colors.primary}
+                                />
 
-                            <Text style={styles.location}>
-                                {mockWeather.location}
-                            </Text>
-                        </View>
+                                <Text style={styles.location}>
+                                    {state.data.location}
+                                </Text>
+                            </View>
+                        )}
                     </View>
                 </View>
 
-                <CurrentWeather weather={mockWeather} />
-                <HourlyForecast
-                    forecasts={mockWeather.hourlyForecast}
-                />
+                {state.status === "success" ? (
+                    <>
+                        <CurrentWeather weather={state.data} />
 
-                <DailyForecast
-                    forecasts={mockWeather.dailyForecast}
-                />     
+                        <HourlyForecast
+                            forecasts={state.data.hourlyForecast}
+                        />
 
-                <Text style={styles.disclaimer}>
-                    Sample weather data
-                </Text>
+                        <DailyForecast
+                            forecasts={state.data.dailyForecast}
+                        />
+
+                        <Text style={styles.disclaimer}>
+                            Sample weather data
+                        </Text>
+                    </>
+                ) : (
+                    <WeatherStateView
+                        state={state}
+                        onRetry={retry}
+                    />
+                )}
 
             </ScrollView>
         </SafeAreaView>
