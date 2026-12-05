@@ -8,8 +8,16 @@ import { mockWeather } from "../../data/mockWeather";
 import CurrentWeather from "../../components/weather/CurrentWeather";
 import HourlyForecast from "../../components/weather/HourlyForecast";
 import DailyForecast from "../../components/weather/DailyForecast";
+import { useTripleTap } from "../../hooks/useTripleTap";
 
 export default function Index() {
+
+    const handleWeatherTap = useTripleTap({
+        onActivate: () => {
+            console.log("Triple tap detected");
+        },
+    });
+
     return (
         <SafeAreaView style={styles.container}
             edges={["top", "left", "right"]}> 
@@ -35,7 +43,10 @@ export default function Index() {
                     </View>
                 </View>
 
-                <CurrentWeather weather={mockWeather} />
+                <CurrentWeather
+                    weather={mockWeather}
+                    onPress={handleWeatherTap}
+                />
                 <HourlyForecast
                     forecasts={mockWeather.hourlyForecast}
                 />
