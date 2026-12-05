@@ -1,4 +1,9 @@
-import { View, Text, StyleSheet } from "react-native";
+import {
+    View,
+    Text,
+    StyleSheet,
+    Pressable,
+} from "react-native";
 
 import { Colors, Spacing } from "../../constants/theme";
 import type { WeatherData } from "../../types/weather";
@@ -7,10 +12,14 @@ import WeatherIcon from "../ui/WeatherIcon";
 
 interface CurrentWeatherProps {
     weather: WeatherData;
+    onPress?: () => void;
+
 }
 
 export default function CurrentWeather({
     weather,
+    onPress,
+
 }: CurrentWeatherProps) {
     const conditionLabel = weather.condition.replace("-", " ");
     const locationName = weather.location.split(",")[0];
@@ -18,8 +27,12 @@ export default function CurrentWeather({
     const { isCompact } = useResponsive();
 
     return (
-        <View style={[styles.card, isCompact && styles.compactCard,
-        ]}>
+            <Pressable
+                onPress={onPress}
+                disabled={!onPress}
+                accessible={false}
+                style={[styles.card, isCompact && styles.compactCard]}
+            >
             <View style={styles.currentWeather}>
                 <View style={styles.weatherDetails}>
                     <Text style={styles.label}>
@@ -67,7 +80,7 @@ export default function CurrentWeather({
                     </View>
                 ))}
             </View>
-        </View>
+        </Pressable>
     );
 }
 

@@ -9,7 +9,19 @@ import CurrentWeather from "../../components/weather/CurrentWeather";
 import HourlyForecast from "../../components/weather/HourlyForecast";
 import DailyForecast from "../../components/weather/DailyForecast";
 
+import { useTripleTap } from "../../hooks/useTripleTap";
+import CountdownView from "../../features/countdown/components/CountdownView";
+import { useCountdown } from "../../features/countdown/hooks/useCountdown";
+
 export default function Index() {
+
+    const countdown = useCountdown(5);
+
+    const handleWeatherTap = useTripleTap({
+        onActivate: countdown.start,
+        enabled: countdown.state.status === "idle",
+    });
+
     return (
         <SafeAreaView style={styles.container}
             edges={["top", "left", "right"]}> 
@@ -35,7 +47,16 @@ export default function Index() {
                     </View>
                 </View>
 
-                <CurrentWeather weather={mockWeather} />
+                <CurrentWeather
+                    weather={mockWeather}
+                    onPress={handleWeatherTap}
+                />
+
+                <CountdownView
+                    state={countdown.state}
+                    onCancel={countdown.cancel}
+                />
+
                 <HourlyForecast
                     forecasts={mockWeather.hourlyForecast}
                 />
