@@ -1,26 +1,36 @@
 import { useState } from "react";
 import { View, Text, TextInput, StyleSheet, Pressable } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 
 import AppIcon from "../../components/ui/AppIcon";
 import { Colors, Spacing, FontSize, BorderRadius } from "../../constants/theme";
-import { addContact, getContacts } from "../../features/contacts/contactsStore";
+import { addContact,getContact, getContacts, updateContact } from "../../features/contacts/contactsStore";
 import { validateContact, hasErrors, MAX_NAME_LENGTH, type ContactErrors } from "../../features/contacts/validation";
 
 export default function EditContactScreen() {
-    const [name, setName] = useState("");
-    const [phone, setPhone] = useState("");
+    // Id is passed in we're editing, otherwise adding
+    const { id } = useLocalSearchParams<{ id?: string }>();
+    const existing = id ? getContact(id) : undefined;
+    const isEditing = existing !== undefined;
+
+    const [name, setName] = useState(existing?.name ?? "");
+    const [phone, setPhone] = useState(existing?.phone ?? "");
     const [errors, setErrors] = useState<ContactErrors>({});
 
     function handleSave() {
         const input = { name, phone };
-        const found = validateContact(input, getContacts());
+        // pass the id so the contact isn't flagged as a duplicate of itself
+        const found = validateContact(input, getContacts(), existing?.id);
         setErrors(found);
 
         if (hasErrors(found)) return;
 
-        addContact(input);
+        if (existing) {
+            updateContact(existing.id, input);
+        } else {
+            addContact(input);
+        }
         router.back();
     }
 
@@ -30,7 +40,7 @@ export default function EditContactScreen() {
                 <Pressable onPress={() => router.back()} hitSlop={12} accessibilityLabel="Go back">
                     <AppIcon name="arrow-left" size={24} color={Colors.text} />
                 </Pressable>
-                <Text style={styles.title}>Add contact</Text>
+                <Text style={styles.title}>{isEditing ? "Edit contact" : "Add contact"}</Text>
             </View>
 
             <View style={styles.field}>
@@ -60,9 +70,11 @@ export default function EditContactScreen() {
                 {errors.phone && <Text style={styles.error}>{errors.phone}</Text>}
             </View>
 
-            <Text style={styles.hint}>
-                They'll get an invite and must accept it before they can receive alerts.
-            </Text>
+            {!isEditing && (
+                <Text style={styles.hint}>
+                    They'll get an invite and must accept it before they can receive alerts.
+                </Text>
+            )}
 
             <View style={styles.buttons}>
                 <Pressable style={styles.saveButton} onPress={handleSave} accessibilityRole="button">

@@ -41,7 +41,7 @@ export default function ContactsScreen() {
                         <ContactCard
                             key={contact.id}
                             contact={contact}
-                            onEdit={() => {}}
+                           onEdit={() => router.push({ pathname: "/contacts/edit", params: { id: contact.id } })}
                             onRemove={() => {}}
                         />
                     ))}
