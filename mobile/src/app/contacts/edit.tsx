@@ -5,11 +5,11 @@ import { router, useLocalSearchParams } from "expo-router";
 
 import AppIcon from "../../components/ui/AppIcon";
 import { Colors, Spacing, FontSize, BorderRadius } from "../../constants/theme";
-import { addContact,getContact, getContacts, updateContact } from "../../features/contacts/contactsStore";
+import { addContact, getContact, getContacts, updateContact } from "../../features/contacts/contactsStore";
 import { validateContact, hasErrors, MAX_NAME_LENGTH, type ContactErrors } from "../../features/contacts/validation";
 
 export default function EditContactScreen() {
-    // Id is passed in we're editing, otherwise adding
+    // if an id is passed in we're editing, otherwise adding
     const { id } = useLocalSearchParams<{ id?: string }>();
     const existing = id ? getContact(id) : undefined;
     const isEditing = existing !== undefined;
@@ -20,6 +20,7 @@ export default function EditContactScreen() {
 
     function handleSave() {
         const input = { name, phone };
+
         // pass the id so the contact isn't flagged as a duplicate of itself
         const found = validateContact(input, getContacts(), existing?.id);
         setErrors(found);

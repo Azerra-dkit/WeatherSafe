@@ -1,9 +1,10 @@
-import { useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import type { ContactInput, TrustedContact } from "./types";
 import { normalisePhone } from "./validation";
+import { loadContacts, saveContacts } from "./storage";
 
-// kept in memory for now - saving to the phone comes in function 5
 let contacts: TrustedContact[] = [];
+let loaded = false;
 const listeners = new Set<() => void>();
 
 function notify() {
@@ -17,6 +18,25 @@ function subscribe(listener: () => void) {
     };
 }
 
+// every change goes through here so it's saved straight away
+function setContacts(next: TrustedContact[]) {
+    contacts = next;
+    notify();
+    void saveContacts(contacts);
+}
+
+// loads saved contacts once, the first time a screen needs them
+async function initContacts() {
+    if (loaded) return;
+    loaded = true;
+
+    const saved = await loadContacts();
+    if (contacts.length === 0) {
+        contacts = saved;
+        notify();
+    }
+}
+
 export function getContacts(): TrustedContact[] {
     return contacts;
 }
@@ -27,6 +47,10 @@ export function getContact(id: string): TrustedContact | undefined {
 
 // screens use this so they re-render when the list changes
 export function useContacts(): TrustedContact[] {
+    useEffect(() => {
+        void initContacts();
+    }, []);
+
     return useSyncExternalStore(subscribe, getContacts, getContacts);
 }
 
@@ -44,20 +68,19 @@ export function addContact(input: ContactInput): void {
         createdAt: new Date().toISOString(),
     };
 
-    contacts = [...contacts, contact];
-    notify();
+    setContacts([...contacts, contact]);
 }
 
 export function updateContact(id: string, input: ContactInput): void {
-    contacts = contacts.map((c) =>
-        c.id === id
-            ? { ...c, name: input.name.trim(), phone: normalisePhone(input.phone) }
-            : c
+    setContacts(
+        contacts.map((c) =>
+            c.id === id
+                ? { ...c, name: input.name.trim(), phone: normalisePhone(input.phone) }
+                : c
+        )
     );
-    notify();
 }
 
 export function removeContact(id: string): void {
-    contacts = contacts.filter((c) => c.id !== id);
-    notify();
+    setContacts(contacts.filter((c) => c.id !== id));
 }
