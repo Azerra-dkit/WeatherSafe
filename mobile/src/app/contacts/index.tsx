@@ -1,14 +1,14 @@
-import { View, Text, StyleSheet, Pressable } from "react-native";
+import { View, Text, StyleSheet, Pressable, ScrollView } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router } from "expo-router";
 
 import AppIcon from "../../components/ui/AppIcon";
 import { Colors, Spacing, FontSize, BorderRadius } from "../../constants/theme";
-import type { TrustedContact } from "../../features/contacts/types";
+import ContactCard from "../../features/contacts/ContactCard";
+import { useContacts } from "../../features/contacts/contactsStore";
 
 export default function ContactsScreen() {
-    // empty for now - add contact comes next
-    const contacts: TrustedContact[] = [];
+    const contacts = useContacts();
 
     return (
         <SafeAreaView style={styles.screen}>
@@ -20,7 +20,7 @@ export default function ContactsScreen() {
             </View>
 
             {/* shown when no contacts have been added */}
-            {contacts.length === 0 && (
+            {contacts.length === 0 ? (
                 <View style={styles.empty}>
                     <View style={styles.emptyIcon}>
                         <AppIcon name="users" size={40} color={Colors.accent} />
@@ -30,10 +30,36 @@ export default function ContactsScreen() {
                         Add someone you trust. They'll only hear from WeatherSafe if you send an alert.
                     </Text>
                 </View>
+            ) : (
+                <ScrollView style={styles.list}>
+                    <Text style={styles.note}>
+                        These people receive your alert. Only you can see this list.
+                    </Text>
+
+                    {/* TODO: edit and remove are wired up next */}
+                    {contacts.map((contact) => (
+                        <ContactCard
+                            key={contact.id}
+                            contact={contact}
+                            onEdit={() => {}}
+                            onRemove={() => {}}
+                        />
+                    ))}
+
+                    <View style={styles.infoBox}>
+                        <AppIcon name="info" size={16} color={Colors.textSecondary} />
+                        <Text style={styles.infoText}>
+                            Pending contacts can't receive alerts until they accept your invite.
+                        </Text>
+                    </View>
+                </ScrollView>
             )}
 
-            {/* TODO: open the add contact form */}
-            <Pressable style={styles.addButton} accessibilityRole="button">
+            <Pressable
+                style={styles.addButton}
+                onPress={() => router.push("/contacts/edit")}
+                accessibilityRole="button"
+            >
                 <Text style={styles.addButtonText}>+ Add contact</Text>
             </Pressable>
         </SafeAreaView>
@@ -83,6 +109,26 @@ const styles = StyleSheet.create({
         color: Colors.textSecondary,
         textAlign: "center",
         lineHeight: 21,
+    },
+    list: {
+        flex: 1,
+    },
+    note: {
+        fontSize: FontSize.body,
+        color: Colors.textSecondary,
+        marginBottom: Spacing.md,
+    },
+    infoBox: {
+        flexDirection: "row",
+        gap: Spacing.sm,
+        backgroundColor: Colors.surface,
+        borderRadius: BorderRadius.lg,
+        padding: Spacing.md,
+    },
+    infoText: {
+        flex: 1,
+        fontSize: FontSize.caption,
+        color: Colors.textSecondary,
     },
     // pushed to the bottom of the screen
     addButton: {
