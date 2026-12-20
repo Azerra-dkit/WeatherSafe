@@ -1,3 +1,4 @@
+import { useCallback } from "react";
 import { ScrollView, View, Text, StyleSheet } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import AppIcon from "../../components/ui/AppIcon";
@@ -12,10 +13,16 @@ import DailyForecast from "../../components/weather/DailyForecast";
 import { useTripleTap } from "../../hooks/useTripleTap";
 import CountdownView from "../../features/countdown/components/CountdownView";
 import { useCountdown } from "../../features/countdown/hooks/useCountdown";
+import { sendTestAlertNotification } from "../../features/countdown/services/alertService";
 
 export default function Index() {
+    const handleAlertExpire = useCallback(() => {
+        sendTestAlertNotification();
+    }, []);
 
-    const countdown = useCountdown(5);
+    const countdown = useCountdown(5, {
+        onExpire: handleAlertExpire,
+    });
 
     const handleWeatherTap = useTripleTap({
         onActivate: countdown.start,

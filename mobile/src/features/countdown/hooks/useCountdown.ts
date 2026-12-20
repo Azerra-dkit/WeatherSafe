@@ -1,42 +1,65 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AppState } from "react-native";
 
+import {
+    cancelCountdownSession,
+    evaluateCountdownTick,
+    startCountdownSession,
+} from "../countdownLogic";
 import type { CountdownState } from "../types";
 
-export function useCountdown(durationSeconds = 5) {
+export interface UseCountdownOptions {
+    onExpire?: () => void;
+}
+
+export function useCountdown(
+    durationSeconds = 5,
+    options?: UseCountdownOptions
+) {
     const [state, setState] = useState<CountdownState>({
         status: "idle",
     });
 
     const deadline = useRef<number | null>(null);
+    const hasTriggeredExpire = useRef(false);
+    const onExpireRef = useRef(options?.onExpire);
 
-    function start() {
+    useEffect(() => {
+        onExpireRef.current = options?.onExpire;
+    }, [options?.onExpire]);
+
+    const triggerExpireOnce = useCallback(() => {
+        if (hasTriggeredExpire.current) {
+            return;
+        }
+        hasTriggeredExpire.current = true;
+        onExpireRef.current?.();
+    }, []);
+
+    const start = useCallback(() => {
         if (deadline.current !== null) {
             return;
         }
 
-        deadline.current = Date.now() + durationSeconds * 1000;
+        hasTriggeredExpire.current = false;
+        const session = startCountdownSession(durationSeconds);
+        deadline.current = session.deadline;
+        setState(session.state);
+    }, [durationSeconds]);
 
-        setState({
-            status: "active",
-            remainingSeconds: durationSeconds,
-            durationSeconds,
-        });
-    }
-
-    function cancel() {
-        if (deadline.current === null) {
+    const cancel = useCallback(() => {
+        const transition = cancelCountdownSession(deadline.current);
+        if (!transition) {
             return;
         }
 
-        const hasExpired = Date.now() >= deadline.current;
+        deadline.current = transition.nextDeadline;
+        setState(transition.state);
 
-        deadline.current = null;
-
-        setState({
-            status: hasExpired ? "expired" : "cancelled",
-        });
-    }
+        if (transition.shouldExpire) {
+            triggerExpireOnce();
+        }
+    }, [triggerExpireOnce]);
 
     useEffect(() => {
         if (state.status !== "active") {
@@ -44,28 +67,20 @@ export function useCountdown(durationSeconds = 5) {
         }
 
         function updateCountdown() {
-            if (deadline.current === null) {
-                return;
-            }
-
-            const remaining = Math.max(
-                0,
-                Math.ceil(
-                    (deadline.current - Date.now()) / 1000
-                )
+            const transition = evaluateCountdownTick(
+                deadline.current,
+                durationSeconds
             );
-
-            if (remaining === 0) {
-                deadline.current = null;
-                setState({ status: "expired" });
+            if (!transition) {
                 return;
             }
 
-            setState({
-                status: "active",
-                remainingSeconds: remaining,
-                durationSeconds,
-            });
+            deadline.current = transition.nextDeadline;
+            setState(transition.state);
+
+            if (transition.shouldExpire) {
+                triggerExpireOnce();
+            }
         }
 
         const interval = setInterval(updateCountdown, 200);
@@ -83,7 +98,7 @@ export function useCountdown(durationSeconds = 5) {
             clearInterval(interval);
             subscription.remove();
         };
-    }, [state.status, durationSeconds]);
+    }, [state.status, durationSeconds, triggerExpireOnce]);
 
     useEffect(() => {
         if (

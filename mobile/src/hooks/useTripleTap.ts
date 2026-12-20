@@ -1,48 +1,40 @@
-import { useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 
-interface TripleTapOptions {
-    onActivate: () => void;
-    enabled?: boolean;
-    timeWindow?: number;
-}
+import {
+    createTripleTapTracker,
+    type TripleTapTrackerOptions,
+} from "./tripleTapLogic";
 
 export function useTripleTap({
     onActivate,
     enabled = true,
     timeWindow = 800,
-}: TripleTapOptions) {
-    const tapCount = useRef(0);
-    const firstTapTime = useRef(0);
+}: TripleTapTrackerOptions) {
+    const trackerRef = useRef<ReturnType<typeof createTripleTapTracker> | null>(
+        null
+    );
 
-    function reset() {
-        tapCount.current = 0;
-        firstTapTime.current = 0;
-    }
+    useEffect(() => {
+        if (!trackerRef.current) {
+            trackerRef.current = createTripleTapTracker({
+                onActivate,
+                enabled,
+                timeWindow,
+            });
+            return;
+        }
 
-    function handleTap() {
+        trackerRef.current.updateOptions({
+            onActivate,
+            enabled,
+            timeWindow,
+        });
+    }, [onActivate, enabled, timeWindow]);
+
+    return useCallback(() => {
         if (!enabled) {
-            reset();
             return;
         }
-
-        const now = Date.now();
-
-        if (
-            tapCount.current === 0 ||
-            now - firstTapTime.current > timeWindow
-        ) {
-            firstTapTime.current = now;
-            tapCount.current = 1;
-            return;
-        }
-
-        tapCount.current += 1;
-
-        if (tapCount.current === 3) {
-            reset();
-            onActivate();
-        }
-    }
-
-    return handleTap;
+        trackerRef.current?.handleTap();
+    }, [enabled]);
 }
