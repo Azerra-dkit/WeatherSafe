@@ -25,3 +25,10 @@ export interface WeatherData {
     hourlyForecast: HourlyForecast[];
     dailyForecast: DailyForecast[];
 }
+
+export type WeatherState =
+| { status: "loading" }
+| { status: "success"; data: WeatherData }
+| { status: "offline" }
+| { status: "empty" }
+| { status: "error"; message: string };
