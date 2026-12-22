@@ -10,8 +10,19 @@ import CurrentWeather from "../../components/weather/CurrentWeather";
 import HourlyForecast from "../../components/weather/HourlyForecast";
 import DailyForecast from "../../components/weather/DailyForecast";
 
+import { useTripleTap } from "../../hooks/useTripleTap";
+import CountdownView from "../../features/countdown/components/CountdownView";
+import { useCountdown } from "../../features/countdown/hooks/useCountdown";
+
 export default function Index() {
     const { state, retry } = useWeather();
+
+    const countdown = useCountdown(5);
+
+    const handleWeatherTap = useTripleTap({
+        onActivate: countdown.start,
+        enabled: countdown.state.status === "idle",
+    });
 
     return (
         <SafeAreaView
@@ -43,9 +54,24 @@ export default function Index() {
                 </View>
 
                 {state.status === "success" ? (
-                    <>
-                        <CurrentWeather weather={state.data} />
+                    <CurrentWeather
+                        weather={state.data}
+                        onPress={handleWeatherTap}
+                    />
+                ) : (
+                    <WeatherStateView
+                        state={state}
+                        onRetry={retry}
+                    />
+                )}
 
+                <CountdownView
+                    state={countdown.state}
+                    onCancel={countdown.cancel}
+                />
+
+                {state.status === "success" && (
+                    <>
                         <HourlyForecast
                             forecasts={state.data.hourlyForecast}
                         />
@@ -58,11 +84,6 @@ export default function Index() {
                             Sample weather data
                         </Text>
                     </>
-                ) : (
-                    <WeatherStateView
-                        state={state}
-                        onRetry={retry}
-                    />
                 )}
 
             </ScrollView>
